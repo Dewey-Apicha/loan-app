@@ -50,7 +50,7 @@ footer{padding-block:26px 50px;border-top:1px solid var(--line);font-size:14px}
 @media(max-width:820px){#key>div{grid-template-columns:auto minmax(0,1fr)}#cats{grid-column:1/-1}.two{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}#key>div{grid-template-columns:minmax(0,1fr)}table{font-size:14px}#fin input{padding-inline:6px;font-size:16px}#fin td:first-child{padding-right:6px}#fin td:not(:first-child),#fin th:not(:first-child){width:32%}
 .stack thead{display:none}.stack tr{display:block;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:2px 0;text-align:left!important}}
-nav{display:flex;align-items:center}nav>div{flex:1;margin:0;padding-right:12px}#logout{flex:none;margin-right:max(16px,4vw);font-size:14px;padding:6px 12px}@media(min-width:1240px){nav{padding-inline:calc((100vw - 1240px)/2)}}
+#topbar{display:flex;justify-content:flex-end;margin-bottom:14px}header{padding-top:14px}#back{background:var(--soft);padding:14px 16px;margin-top:16px;border-radius:4px}#back p{margin:0}#back .btns{margin:10px 0 0}
 </style>
 </head>
 <body>
@@ -64,11 +64,13 @@ nav{display:flex;align-items:center}nav>div{flex:1;margin:0;padding-right:12px}#
   <noscript>ต้องเปิดใช้ JavaScript ในเบราว์เซอร์</noscript>
 </form>
 <header>
+  <div id="topbar"><button id="logout">ออกจากระบบ</button></div>
   <h1>วิเคราะห์คำขอกู้กองทุนพัฒนาฝีมือแรงงาน</h1>
   <p class="mut">กรอกตัวเลขหรือนำเข้าจาก PDF แล้วดูผลก่อนนำเสนอคณะอนุกรรมการ <span id="demo">ขณะนี้แสดงบริษัทสมมติ กด "เริ่มรายใหม่" ก่อนกรอกข้อมูลจริง</span></p>
   <div class="btns" style="margin-bottom:0"><button class="p" id="new">เริ่มรายใหม่</button><button id="sample">ดูตัวอย่าง</button><button id="undo" hidden>เรียกข้อมูลเดิมคืน</button></div>
+  <div id="back" hidden><p id="backt"></p><div class="btns"><button class="p" id="restore">เรียกคืนข้อมูลล่าสุด</button><button id="drop1">ลบข้อมูลนี้ถาวร</button></div></div>
 </header>
-<nav aria-label="ส่วนของหน้า"><div><a href="#import">นำเข้า PDF</a><a href="#data">ข้อมูล</a><a href="#rules">เงื่อนไขกองทุน</a><a href="#ratios">อัตราส่วน</a><a href="#advice">คำแนะนำ</a><a href="#memo">บันทึกเสนอ</a></div><button id="logout">ออกจากระบบ</button></nav>
+<nav aria-label="ส่วนของหน้า"><div><a href="#import">นำเข้า PDF</a><a href="#data">ข้อมูล</a><a href="#rules">เงื่อนไขกองทุน</a><a href="#ratios">อัตราส่วน</a><a href="#advice">คำแนะนำ</a><a href="#memo">บันทึกเสนอ</a></div></nav>
 <div id="key" aria-live="polite"><div>
   <div><div id="score"></div><div class="sm">คะแนนจาก 100</div></div>
   <div><h2 id="vt"></h2><p id="vw"></p><p class="sm" id="cov" style="margin:0"></p></div>
@@ -127,7 +129,7 @@ nav{display:flex;align-items:center}nav>div{flex:1;margin:0;padding-right:12px}#
   <div class="btns"><button class="p" id="copy">คัดลอกบันทึก</button><button id="save" hidden>ดาวน์โหลดไฟล์ข้อความ</button></div><p id="mmsg" role="status"></p>
   <div class="out" id="mout"></div>
 </section>
-<footer class="mut"><p>เครื่องมือช่วยวิเคราะห์เบื้องต้น ไม่ใช่ระบบทางการของกรมพัฒนาฝีมือแรงงาน และไม่แทนความเห็นของผู้สอบบัญชีหรือมติคณะอนุกรรมการ ควรตรวจวงเงิน ดอกเบี้ย และกำหนดชำระกับประกาศฉบับล่าสุดทุกครั้ง</p><p>ข้อมูลที่กรอกเก็บไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น กด "เริ่มรายใหม่" เพื่อล้าง</p></footer>
+<footer class="mut"><p>เครื่องมือช่วยวิเคราะห์เบื้องต้น ไม่ใช่ระบบทางการของกรมพัฒนาฝีมือแรงงาน และไม่แทนความเห็นของผู้สอบบัญชีหรือมติคณะอนุกรรมการ ควรตรวจวงเงิน ดอกเบี้ย และกำหนดชำระกับประกาศฉบับล่าสุดทุกครั้ง</p><p>เมื่อออกจากระบบหรือปิดเว็บ แบบฟอร์มจะถูกล้าง ข้อมูลล่าสุด 1 รายเก็บไว้ในเบราว์เซอร์เครื่องนี้เพื่อเรียกคืน หากใช้เครื่องร่วมกันให้เข้าสู่ระบบแล้วกด "ลบข้อมูลนี้ถาวร"</p></footer>
 <script src="auth.js"></script>
 <script src="engine.js"></script>
 <script src="narrative.js"></script>
@@ -202,7 +204,7 @@ function memo() {
     '5. ข้อเสนอแนะต่อผู้กู้', ...(R.tips.length ? R.tips.map((t, i) => `${i + 1}) ${t.t}: ${t.d}`) : ['- ไม่มี']), '', '6. บทวิเคราะห์ทางการเงิน', ...narrate(S, R).flatMap(x => [x.title, ...x.items.map(i => '- ' + i), '']), '7. ความเห็นเจ้าหน้าที่', S.note || '................................................', '',
     'หมายเหตุ: เกณฑ์อัตราส่วนเป็นหลักวิเคราะห์ทั่วไป ไม่ใช่เกณฑ์ที่กองทุนประกาศ ผลนี้ใช้ประกอบการพิจารณาเท่านั้น'].join('\n');
 }
-const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({...S, saved: Date.now()})); } catch {} };
 const load = s => { const b = blank(); S = {...b, ...s, docs: {...s.docs}, limits: secLimits(SECTORS[s.sector] ? s.sector : b.sector), years: s.years || b.years, fin: [0, 1].map(i => ({...emptyFin(), ...s.fin?.[i]}))}; form(); render(); };
 const swap = s => { prevState = S; load(s); keep(); $('undo').hidden = false; $('prev').hidden = true; $('imsg').textContent = ''; };
 let ictl = null, found = [], busy = false;
@@ -258,7 +260,23 @@ $('copy').onclick = async () => { try { await navigator.clipboard.writeText(memo
 $('save').hidden = false;
 $('save').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + memo()], {type: 'text/plain'})); a.download = 'loan-memo.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4); };
 
-const start = d => { let s = d?.S; if (!s) try { s = JSON.parse(localStorage.getItem(KEY)); } catch {} load(s || demo()); };
+// ข้อมูลล่าสุดที่เรียกคืนได้: เข้าสู่ระบบใหม่ทุกครั้งเริ่มจากแบบฟอร์มว่าง ส่วนรีเฟรชหน้าใช้ข้อมูลเดิมต่อ
+const BACK = KEY + '-last', store = (k, v) => { try { v === undefined ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
+const fetchCase = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+const core = s => { const {limits, saved, demo, ...x} = {...blank(), ...s}; x.docs = Object.fromEntries(Object.entries(x.docs || {}).filter(e => e[1]).map(e => [e[0], 1])); return JSON.stringify(x); };
+const typed = s => !!s && core(s) !== core(blank()) && core(s) !== core(demo()) && core({...s, sector: 'mfg'}) !== core(blank());
+function showBack() {
+  const b = fetchCase(BACK); $('back').hidden = !typed(b); if (!typed(b)) return;
+  $('backt').textContent = `มีข้อมูลที่กรอกค้างไว้: ${b.name || 'ยังไม่ระบุชื่อผู้กู้'}${b.saved ? ' บันทึกล่าสุด ' + new Date(b.saved).toLocaleString('th-TH', {dateStyle: 'medium', timeStyle: 'short'}) : ''}`;
+  $('drop1').textContent = 'ลบข้อมูลนี้ถาวร'; delete $('drop1').dataset.sure;
+}
+$('restore').onclick = () => { const b = fetchCase(BACK); if (b) { const had = typed(S); swap(b); if (!had) { prevState = null; $('undo').hidden = true; } store(BACK); } showBack(); };
+$('drop1').onclick = () => { if (!$('drop1').dataset.sure) { $('drop1').dataset.sure = 1; $('drop1').textContent = 'กดอีกครั้งเพื่อลบ เรียกคืนไม่ได้'; return; } store(BACK); showBack(); };
+const start = fresh => {
+  const s = fetchCase(KEY);
+  if (fresh) { if (typed(s)) store(BACK, JSON.stringify(s)); store(KEY); load(blank()); } else load(s || blank());
+  showBack();
+};
 whenLoggedIn(start);
 }
 </script>

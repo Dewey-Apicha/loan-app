@@ -7,18 +7,18 @@ const loginOk = async (user, pass) => {
   const b = await crypto.subtle.deriveBits({name: 'PBKDF2', hash: 'SHA-256', salt, iterations: AUTH.rounds}, k, 256);
   return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('') === AUTH.hash;
 };
-// เรียก fn เมื่อเข้าสู่ระบบแล้ว ข้อมูลผู้กู้ที่ค้างในเครื่องจะไม่ถูกแสดงก่อนหน้านั้น
+// เรียก fn(fresh) เมื่อเข้าสู่ระบบแล้ว (fresh = เพิ่งใส่รหัส ไม่ใช่รีเฟรชหน้า) ข้อมูลผู้กู้ที่ค้างในเครื่องจะไม่ถูกแสดงก่อนหน้านั้น
 function whenLoggedIn(fn) {
   const $ = i => document.getElementById(i), saved = () => { try { return sessionStorage.getItem(AUTH.key) === AUTH.hash.slice(0, 16); } catch { return false; } };
-  const open = () => { document.documentElement.classList.remove('locked'); fn(); };
+  const open = fresh => { document.documentElement.classList.remove('locked'); fn(fresh); };
   $('logout').onclick = () => { try { sessionStorage.removeItem(AUTH.key); } catch {} location.reload(); };
   $('showpw').onchange = e => $('pw').type = e.target.checked ? 'text' : 'password';
-  if (saved()) return open();
+  if (saved()) return open(false);
   $('user').focus();
   $('login').onsubmit = async e => {
     e.preventDefault(); const msg = $('lmsg'), btn = $('enter'); btn.disabled = true; msg.className = ''; msg.textContent = 'กำลังตรวจสอบ';
     try {
-      if (await loginOk($('user').value, $('pw').value)) { try { sessionStorage.setItem(AUTH.key, AUTH.hash.slice(0, 16)); } catch {} $('login').reset(); $('pw').type = 'password'; msg.textContent = ''; open(); scrollTo(0, 0); }
+      if (await loginOk($('user').value, $('pw').value)) { try { sessionStorage.setItem(AUTH.key, AUTH.hash.slice(0, 16)); } catch {} $('login').reset(); $('pw').type = 'password'; msg.textContent = ''; open(true); scrollTo(0, 0); }
       else { msg.className = 'bad'; msg.textContent = 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง'; $('pw').select(); }
     } catch { msg.className = 'bad'; msg.textContent = 'เบราว์เซอร์นี้ตรวจรหัสผ่านไม่ได้ กรุณาใช้เบราว์เซอร์รุ่นใหม่'; }
     btn.disabled = false;
