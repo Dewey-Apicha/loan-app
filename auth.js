@@ -11,7 +11,7 @@ const loginOk = async (user, pass) => {
 function whenLoggedIn(fn) {
   const $ = i => document.getElementById(i), saved = () => { try { return sessionStorage.getItem(AUTH.key) === AUTH.hash.slice(0, 16); } catch { return false; } };
   const open = fresh => { document.documentElement.classList.remove('locked'); fn(fresh); };
-  $('logout').onclick = () => { try { sessionStorage.removeItem(AUTH.key); } catch {} location.reload(); };
+  $('logout').onclick = () => { try { sessionStorage.removeItem(AUTH.key); } catch {} location.href = location.pathname; };
   $('showpw').onchange = e => $('pw').type = e.target.checked ? 'text' : 'password';
   if (saved()) return open(false);
   $('user').focus();
