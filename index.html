@@ -50,6 +50,7 @@ footer{padding-block:26px 50px;border-top:1px solid var(--line);font-size:14px}
 @media(max-width:820px){#key>div{grid-template-columns:auto minmax(0,1fr)}#cats{grid-column:1/-1}.two{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}#key>div{grid-template-columns:minmax(0,1fr)}table{font-size:14px}#fin input{padding-inline:6px;font-size:16px}#fin td:first-child{padding-right:6px}#fin td:not(:first-child),#fin th:not(:first-child){width:32%}
 .stack thead{display:none}.stack tr{display:block;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:2px 0;text-align:left!important}}
+nav{display:flex;align-items:center}nav>div{flex:1;margin:0;padding-right:12px}#logout{flex:none;margin-right:max(16px,4vw);font-size:14px;padding:6px 12px}@media(min-width:1240px){nav{padding-inline:calc((100vw - 1240px)/2)}}
 </style>
 </head>
 <body>
@@ -65,9 +66,9 @@ footer{padding-block:26px 50px;border-top:1px solid var(--line);font-size:14px}
 <header>
   <h1>วิเคราะห์คำขอกู้กองทุนพัฒนาฝีมือแรงงาน</h1>
   <p class="mut">กรอกตัวเลขหรือนำเข้าจาก PDF แล้วดูผลก่อนนำเสนอคณะอนุกรรมการ <span id="demo">ขณะนี้แสดงบริษัทสมมติ กด "เริ่มรายใหม่" ก่อนกรอกข้อมูลจริง</span></p>
-  <div class="btns" style="margin-bottom:0"><button class="p" id="new">เริ่มรายใหม่</button><button id="sample">ดูตัวอย่าง</button><button id="undo" hidden>เรียกข้อมูลเดิมคืน</button><button id="logout">ออกจากระบบ</button></div>
+  <div class="btns" style="margin-bottom:0"><button class="p" id="new">เริ่มรายใหม่</button><button id="sample">ดูตัวอย่าง</button><button id="undo" hidden>เรียกข้อมูลเดิมคืน</button></div>
 </header>
-<nav aria-label="ส่วนของหน้า"><div><a href="#import">นำเข้า PDF</a><a href="#data">ข้อมูล</a><a href="#rules">เงื่อนไขกองทุน</a><a href="#ratios">อัตราส่วน</a><a href="#advice">คำแนะนำ</a><a href="#memo">บันทึกเสนอ</a></div></nav>
+<nav aria-label="ส่วนของหน้า"><div><a href="#import">นำเข้า PDF</a><a href="#data">ข้อมูล</a><a href="#rules">เงื่อนไขกองทุน</a><a href="#ratios">อัตราส่วน</a><a href="#advice">คำแนะนำ</a><a href="#memo">บันทึกเสนอ</a></div><button id="logout">ออกจากระบบ</button></nav>
 <div id="key" aria-live="polite"><div>
   <div><div id="score"></div><div class="sm">คะแนนจาก 100</div></div>
   <div><h2 id="vt"></h2><p id="vw"></p><p class="sm" id="cov" style="margin:0"></p></div>
