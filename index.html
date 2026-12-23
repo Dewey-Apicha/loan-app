@@ -262,7 +262,7 @@ function preview(a) {
   ys.forEach((y, i) => { for (const k in need) if (a.types.has(need[k]) && !a.rows.some(r => r.k === k && r.y === y)) found.push({t: `${LABEL[k]} ${y} (ไม่พบในงบ ถ้าไม่มีให้เลือกใส่ 0)`, s: '0', src: '', off: 1, year: 1, set: () => S.fin[i][k] = 0}); });
   found.years = ys;
   if (!a.rows.length) { $('imsg').textContent = 'ไม่พบตัวเลขงบการเงินในหน้าที่เลือก ลองเลือก "อ่านแบบภาพสแกน" เปลี่ยนหน้า หรือกรอกเอง'; return; }
-  $('imsg').textContent = `อ่านได้ ${a.rows.length} ค่า${found.some(f => f.warn) ? ' ค่าที่ไม่แน่ใจยังไม่ได้เลือกไว้ กรุณาเทียบกับต้นฉบับ' : ''}`;
+  $('imsg').textContent = `อ่านได้ ${a.rows.length} ค่า${found.some(f => f.warn) ? ' ค่าที่ไม่แน่ใจยังไม่ได้เลือกไว้ กรุณาเทียบกับต้นฉบับ' : ''}${a.mismatch ? ' ยอดรวมในงบไม่ตรงกัน อาจอ่านเลขผิด ให้ตรวจทุกช่องที่ไม่ได้เลือกไว้' : ''}`;
   $('prows').innerHTML = found.map((f, i) => `<tr><td><input type="checkbox" id="u-${i}" aria-label="ใช้ค่า ${esc(f.t)}" style="width:22px;height:22px;min-height:22px"${f.off ? '' : ' checked'}></td><td>${esc(f.t)}${f.warn ? '<br><small class="mid">ไม่แน่ใจ ตรวจกับต้นฉบับ</small>' : ''}</td><td class="r">${esc(f.s)}</td><td class="r sm">${esc(f.src)}</td></tr>`).join('');
   $('prev').hidden = false; $('prev').scrollIntoView({block: 'start'});
 }
