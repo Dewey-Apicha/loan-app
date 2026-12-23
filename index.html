@@ -99,7 +99,7 @@ html[data-view=home] body>:not(#topbar):not(#home),html[data-view=course] body>:
   <h2>นำเข้าจาก PDF หรือภาพถ่าย</h2>
   <p>เว็บจะอ่านตัวเลขงบการเงิน 2 ปีมาให้คุณตรวจก่อนใส่ในแบบฟอร์ม เอกสารถูกอ่านในเครื่องนี้และไม่ถูกส่งออกไปที่ใด</p>
   <div class="drop" id="drop"><label for="file">เลือกไฟล์ PDF, JPG หรือ PNG หรือลากมาวางที่นี่</label><input type="file" id="file" multiple accept="application/pdf,image/jpeg,image/png"><div class="g" style="margin-top:14px"><label>หน้าที่ให้อ่าน (เว้นว่าง = ทุกหน้า)<input id="pages" placeholder="เช่น 3-8"></label><label class="ck"><input type="checkbox" id="force">อ่านแบบภาพสแกน (ใช้เมื่ออ่านแล้วตัวเลขหาย)</label></div><div class="btns" style="margin-bottom:0"><button class="p" id="read" disabled>อ่านตัวเลขจากไฟล์</button><button id="stop" hidden>หยุด</button></div></div>
-  <p class="sm mut" style="margin-top:10px">PDF ที่บันทึกจากโปรแกรมบัญชีอ่านได้แม่นกว่าไฟล์สแกน ไฟล์สแกนใช้เวลานานกว่าและอาจอ่านเลขผิด จึงต้องเทียบกับต้นฉบับทุกครั้ง</p>
+  <p class="sm mut" style="margin-top:10px">PDF ที่บันทึกจากโปรแกรมบัญชีอ่านได้แม่นกว่าไฟล์สแกน ไฟล์สแกนอ่านได้ครั้งละไม่เกิน 200 หน้า ใช้เวลานานกว่าและอาจอ่านเลขผิด ระบุเฉพาะหน้างบการเงินจะเร็วขึ้นมาก จึงต้องเทียบกับต้นฉบับทุกครั้ง</p>
   <p id="imsg" role="status"></p>
   <div id="prev" hidden><h3>ตรวจตัวเลขที่อ่านได้</h3><p>เทียบกับเอกสารต้นฉบับทุกบรรทัด แล้วเลือกเฉพาะค่าที่ถูกต้อง</p><div class="scroll"><table><thead><tr><th>ใช้</th><th>รายการ</th><th class="r">ค่า</th><th class="r">หน้า</th></tr></thead><tbody id="prows"></tbody></table></div><div class="btns"><button class="p" id="apply">ใส่ค่าที่เลือกในแบบฟอร์ม</button><button id="cancel">ไม่ใช้</button></div></div>
 </section>
@@ -246,7 +246,8 @@ $('read').onclick = async () => {
   const ctl = ictl = new AbortController(), msg = $('imsg'); busy = true; $('read').disabled = true; $('stop').hidden = false; $('prev').hidden = true;
   try {
     const files = [...$('file').files]; if (files.some(f => !/pdf|jpeg|png/.test(f.type))) throw {th: 'ใช้ได้เฉพาะ PDF, JPG และ PNG'};
-    preview(await readFiles(files, {pages: $('pages').value, forceOcr: $('force').checked, signal: ctl.signal, say: s => msg.textContent = s}));
+    const got = await readFiles(files, {pages: $('pages').value, forceOcr: $('force').checked, signal: ctl.signal, say: s => msg.textContent = s}); preview(got);
+    if (got.partial) msg.textContent = (got.partial === 'limit' ? `อ่านครบ ${MAX_OCR} หน้าซึ่งเป็นจำนวนสูงสุดต่อครั้งแล้ว หน้าที่เหลือยังไม่ได้อ่าน ` : `หยุดแล้ว อ่านไป ${got.read} หน้า `) + msg.textContent;
   } catch (e) { console.error(e); msg.textContent = e?.code === 'cancelled' ? 'หยุดอ่านแล้ว' : e?.th || 'อ่านไฟล์ไม่สำเร็จ ลองใหม่ หรือกรอกตัวเลขเอง'; }
   finally { busy = false; $('stop').hidden = true; $('read').disabled = !$('file').files.length; }
 };

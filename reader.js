@@ -103,14 +103,16 @@ const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/', OCRJS =
 const addScript = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); no({th: 'โหลดตัวอ่านเอกสารไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่'}); }; document.head.append(s); });
 function pageList(t, max) { if (!t.trim()) return Array.from({length: max}, (_, i) => i + 1); const s = new Set(); for (const p of thDigits(t).split(',')) { const m = p.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/); if (m) for (let i = Math.max(1, +m[1]); i <= Math.min(+(m[2] || m[1]), max); i++) s.add(i); } return [...s].sort((a, b) => a - b); }
 
+const MAX_OCR = 200; // จำนวนหน้าสแกนสูงสุดต่อครั้ง
 async function readFiles(files, {pages, forceOcr, signal, say}) {
-  const out = []; let worker = null, ocrCount = 0; const stop = () => { if (signal.aborted) throw {code: 'cancelled'}; };
+  const out = []; let worker = null, ocrCount = 0, ocrMs = 0, left = 0; const stop = () => { if (signal.aborted) throw {code: 'cancelled'}; };
   const abort = new Promise((_, no) => signal.addEventListener('abort', () => no({code: 'cancelled'}), {once: true})); abort.catch(() => {});
   const ocr = async (img, tag) => {
-    if (++ocrCount > 30) throw {th: 'ไฟล์สแกนอ่านได้ครั้งละไม่เกิน 30 หน้า กรุณาระบุเฉพาะหน้างบการเงิน'};
+    if (ocrCount >= MAX_OCR) throw {code: 'limit'}; ocrCount++;
     if (!worker) { say('กำลังโหลดตัวอ่านอักษรไทย ครั้งแรกอาจใช้เวลาสักครู่'); if (!window.Tesseract) await addScript(OCRJS + 'tesseract.min.js');
       try { worker = await Promise.race([Tesseract.createWorker(['tha', 'eng'], 1, {workerPath: OCRJS + 'worker.min.js'}), abort]); await worker.setParameters({tessedit_pageseg_mode: '6', preserve_interword_spaces: '1'}); } catch (e) { throw e?.code ? e : {th: 'โหลดตัวอ่านอักษรไทยไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่'}; } }
-    say(`กำลังอ่านภาพ ${tag}`); const {data} = await Promise.race([worker.recognize(img), abort]);
+    const eta = ocrCount > 3 && left > 1 ? Math.ceil(ocrMs / (ocrCount - 1) * left / 6e4) : 0, t0 = Date.now();
+    say(`กำลังอ่านภาพ ${tag}${left > 1 ? ` เหลือ ${left} หน้า` : ''}${eta ? ` ประมาณ ${eta} นาที` : ''}`); const {data} = await Promise.race([worker.recognize(img), abort]); ocrMs += Date.now() - t0;
     return data.words.map(w => ({s: w.text, x0: w.bbox.x0, x1: w.bbox.x1, y: (w.bbox.y0 + w.bbox.y1) / 2, h: Math.max(8, w.bbox.y1 - w.bbox.y0), c: w.confidence}));
   };
   try {
@@ -119,7 +121,9 @@ async function readFiles(files, {pages, forceOcr, signal, say}) {
       if (!window.pdfjsLib) await addScript(PDFJS + 'pdf.min.js'); if (!window.pdfjsWorker) await addScript(PDFJS + 'pdf.worker.min.js');
       let doc; try { doc = await pdfjsLib.getDocument({data: new Uint8Array(await f.arrayBuffer()), isEvalSupported: false}).promise; } catch (e) { throw {th: e?.name === 'PasswordException' ? `${f.name} ใส่รหัสผ่านไว้ กรุณาปลดรหัสก่อน` : `เปิด ${f.name} ไม่ได้`}; }
       const list = pageList(pages, doc.numPages); if (!list.length) throw {th: `ไม่มีหน้าที่เลือกใน ${f.name} (มี ${doc.numPages} หน้า)`};
+      left = list.length + 1;
       for (const n of list) {
+        left--;
         stop(); const tag = `${files.length > 1 ? f.name + ' ' : ''}หน้า ${n}`; say(`กำลังอ่าน${tag} จาก ${doc.numPages} หน้า`);
         const pg = await doc.getPage(n), vp = pg.getViewport({scale: 1}), tc = await pg.getTextContent();
         const words = tc.items.filter(i => i.str?.trim()).map(i => { const t = pdfjsLib.Util.transform(vp.transform, i.transform), h = Math.hypot(t[2], t[3]) || 10; return {s: i.str, x0: t[4], x1: t[4] + i.width, y: t[5], h, c: 100}; });
@@ -130,7 +134,11 @@ async function readFiles(files, {pages, forceOcr, signal, say}) {
       }
       doc.destroy();
     }
-    return {...extract(out), ocr: ocrCount};
+    return {...extract(out), read: out.length};
+  } catch (e) {
+    // หยุดเองหรือถึงเพดาน: ใช้ผลจากหน้าที่อ่านเสร็จแล้ว
+    if (['cancelled', 'limit'].includes(e?.code) && out.length) return {...extract(out), read: out.length, partial: e.code};
+    throw e;
   } finally { worker?.terminate(); }
 }
 if (typeof module !== 'undefined') module.exports = {extract, money, sk, matchLabel};
