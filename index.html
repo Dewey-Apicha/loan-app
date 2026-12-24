@@ -113,7 +113,7 @@ html[data-view=home] body>:not(#topbar):not(#home),html[data-view=course] body>:
 
 <section id="ratios">
   <h2>อัตราส่วนและคะแนน</h2>
-  <p>เกณฑ์ในตารางเป็นหลักวิเคราะห์สินเชื่อทั่วไป ไม่ใช่เกณฑ์ที่กองทุนประกาศ ใช้ค่าเดียวกันทุกคนและแก้ในหน้านี้ไม่ได้ คำนวณจากงบแสดงฐานะการเงินและงบกำไรขาดทุนเท่านั้น</p>
+  <p>เกณฑ์ในตารางเป็นหลักวิเคราะห์สินเชื่อทั่วไป ไม่ใช่เกณฑ์ที่กองทุนประกาศ ใช้ค่าเดียวกันทุกคนและแก้ในหน้านี้ไม่ได้ ใช้ตัวเลขจากงบแสดงฐานะการเงิน งบกำไรขาดทุน และวงเงิน จำนวนงวด ดอกเบี้ยที่ขอ</p>
   <table class="stack"><thead><tr><th>รายการ</th><th class="r">ค่า</th><th>ผล</th><th class="r">คะแนน</th></tr></thead><tbody id="mt"></tbody></table>
 <details><summary>ดูหลักเกณฑ์ที่ใช้</summary><table><tbody id="lim"></tbody></table><p class="sm mut" style="margin-top:8px">D/E และสภาพคล่องเปลี่ยนตามประเภทกิจการที่เลือก หลักเกณฑ์ชุด 24/12/2569</p></details>
   <div class="two"><div><h3>ตัวเลขประกอบ</h3><table><tbody id="extra"></tbody></table><p class="sm mut" style="margin-top:8px">ไม่รวมในคะแนน</p></div><div><h3>ตรวจความถูกต้องของงบ</h3><table><tbody id="checks"></tbody></table></div></div>
@@ -158,7 +158,7 @@ const KEY = 'fund-loan-v1'; let S, R, prevState = null;
 const F = {
   f1: [['name', 'ชื่อผู้กู้', 't'], ['sector', 'ประเภทกิจการ', Object.fromEntries(Object.entries(SECTORS).map(([k, v]) => [k, v[0]]))], ['age', 'ดำเนินกิจการมาแล้ว (ปี)', 'n'],
     ['amount', 'วงเงินที่ขอกู้ (บาท)', 'n'], ['months', 'จำนวนงวดชำระคืน (เดือน)', 'n'], ['rate', 'ดอกเบี้ย (% ต่อปี)', 'n'], ['coll', 'หลักประกัน', {none: 'ยังไม่ระบุ', person: 'กรรมการ/หุ้นส่วนค้ำประกัน', bank: 'หนังสือค้ำประกันธนาคาร', bond: 'พันธบัตรรัฐบาลไทย'}], ['repeat', 'เคยกู้กองทุนมาก่อน', {'': 'ยังไม่ระบุ', no: 'ไม่เคย', yes: 'เคย'}]]};
-const LIM = {cur: 'สภาพคล่องขั้นต่ำ (เท่า)', quick: 'สภาพคล่องหมุนเร็วขั้นต่ำ (เท่า)', cash: 'อัตราส่วนเงินสดขั้นต่ำ (เท่า)', de: 'D/E สูงสุด (เท่า)', reta: 'กำไรสะสมต่อสินทรัพย์ขั้นต่ำ (%)', icr: 'จ่ายดอกเบี้ยขั้นต่ำ (เท่า)', debt: 'กำไรต่อหนี้ที่ครบกำหนดขั้นต่ำ (เท่า)', npm: 'อัตรากำไรสุทธิขั้นต่ำ (%)', roa: 'ผลตอบแทนต่อสินทรัพย์ขั้นต่ำ (%)', ar: 'ระยะเก็บหนี้สูงสุด (วัน)', inv: 'ระยะขายสินค้าสูงสุด (วัน)', pass: 'คะแนนที่ผ่าน', cond: 'คะแนนต่ำสุดแบบมีเงื่อนไข'};
+const LIM = {cur: 'สภาพคล่องขั้นต่ำ (เท่า)', quick: 'สภาพคล่องหมุนเร็วขั้นต่ำ (เท่า)', cash: 'อัตราส่วนเงินสดขั้นต่ำ (เท่า)', de: 'D/E สูงสุด (เท่า)', reta: 'กำไรสะสมต่อสินทรัพย์ขั้นต่ำ (%)', icr: 'จ่ายดอกเบี้ยขั้นต่ำ (เท่า)', debt: 'กำไรต่อหนี้ที่ครบกำหนดขั้นต่ำ (เท่า)', npm: 'อัตรากำไรสุทธิขั้นต่ำ (%)', roa: 'ผลตอบแทนต่อสินทรัพย์ขั้นต่ำ (%)', ar: 'ระยะเก็บหนี้สูงสุด (วัน)', inv: 'ระยะขายสินค้าสูงสุด (วัน)', lcov: 'กำไรต่อหนี้รวมเงินกู้ที่ขอ ได้คะแนนเต็มที่ (เท่า)', leq: 'วงเงินที่ขอต่อทุน ได้คะแนนเต็มเมื่อไม่เกิน (%)', lcash: 'เงินสดต่อค่างวด ได้คะแนนเต็มที่ (งวด)', pass: 'คะแนนที่ผ่าน', cond: 'คะแนนต่ำสุดแบบมีเงื่อนไข'};
 
 const num = t => { let x = String(t).trim().replace(/[๐-๙]/g, d => '๐๑๒๓๔๕๖๗๘๙'.indexOf(d)).replace(/[,\s฿]/g, ''); if (!x) return null; if (/^\(.*\)$/.test(x)) x = '-' + x.slice(1, -1); const n = Number(x); return Number.isFinite(n) ? n : null; };
 const show = n => n === null || n === undefined ? '' : n.toLocaleString('en-US', {maximumFractionDigits: 2});
@@ -180,7 +180,7 @@ function render() {
   $('score').textContent = R.score === null || R.cov < 70 ? '–' : R.score; $('vt').textContent = vt; $('vw').textContent = vw;
   $('cov').textContent = `คำนวณจากข้อมูล ${R.cov}% ของน้ำหนักคะแนน · ผู้ตัดสินใจคือคณะอนุกรรมการ`;
   $('cats').innerHTML = R.cats.map(c => `<div class="row"><span>${c.name}</span><b>${c.pct === null ? 'ไม่มีข้อมูล' : c.pct + '%'}</b><div class="bar"><i style="width:${c.pct ?? 0}%"></i></div></div>`).join('');
-  $('facts').innerHTML = [['สภาพคล่อง', R.cur === Infinity ? 'ไม่มีหนี้หมุนเวียน' : dec(R.cur) + ' เท่า'], ['หนี้สินต่อทุน (D/E)', R.neg ? 'ทุนติดลบ' : dec(R.de) + ' เท่า'], ['จ่ายดอกเบี้ยได้', R.icr === Infinity ? 'ไม่มีดอกเบี้ย' : R.icr === -1 && S.fin[0].int === 0 ? 'ขาดทุน' : dec(R.icr) + ' เท่า'], ['อัตรากำไรสุทธิ', dec(R.npm, 1) + '%']].map(([a, b]) => `<div><span class="sm mut">${a}</span><b>${b}</b></div>`).join('');
+  $('facts').innerHTML = [['สภาพคล่อง', R.cur === Infinity ? 'ไม่มีหนี้หมุนเวียน' : dec(R.cur) + ' เท่า'], ['หนี้สินต่อทุน (D/E)', R.neg ? 'ทุนติดลบ' : dec(R.de) + ' เท่า'], ['จ่ายดอกเบี้ยได้', R.icr === Infinity ? 'ไม่มีดอกเบี้ย' : R.icr === -1 && S.fin[0].int === 0 ? 'ขาดทุน' : dec(R.icr) + ' เท่า'], ['กำไรต่อหนี้รวมเงินกู้ที่ขอ', dec(R.lcov) + ' เท่า']].map(([a, b]) => `<div><span class="sm mut">${a}</span><b>${b}</b></div>`).join('');
   $('mt').innerHTML = R.M.map(m => `<tr><td>${m.name}<br><small class="mut">${esc(m.how)}</small></td><td class="r"><b>${esc(m.show)}</b></td><td class="st ${m.st}">${ST[m.st]}</td><td class="r">${m.pts === null ? '–' : m.pts}/${m.w}</td></tr>`).join('');
   $('extra').innerHTML = R.extra.map(([a, b]) => `<tr><td>${esc(a)}</td><td class="r">${esc(b)}</td></tr>`).join('');
   $('checks').innerHTML = R.checks.length ? R.checks.map(c => `<tr><td>${esc(c.name)}${c.ok ? '' : `<br><small class="mut">${esc(c.why)}</small>`}</td><td class="st ${c.ok ? 'good' : 'bad'}">${c.ok ? 'ตรง' : 'ไม่ตรง'}</td></tr>`).join('') : '<tr><td>กรอกงบเพื่อเริ่มตรวจ</td></tr>';
@@ -197,10 +197,10 @@ function memo() {
     `คำขอ: ${baht(S.amount)} บาท · ${show(S.months) || '–'} งวด · งวดละประมาณ ${baht(S.amount > 0 && S.months > 0 ? S.amount / S.months : null)} บาท · ดอกเบี้ย ${show(S.rate) || '–'}% ต่อปี`, `หลักประกัน: ${opt('coll')}`,
     '',
     `1. ข้อสรุปเบื้องต้น: ${R.verdict[1]}`, `คะแนน ${R.score === null || R.cov < 70 ? '–' : R.score}/100 (ข้อมูล ${R.cov}%) · ${R.verdict[2]}`, '',
-    '2. อัตราส่วนทางการเงิน (จากงบแสดงฐานะการเงินและงบกำไรขาดทุน)', ...R.M.map(m => `- ${m.name}: ${m.show} (${ST[m.st]})`), '',
+    '2. อัตราส่วนทางการเงิน (จากงบแสดงฐานะการเงิน งบกำไรขาดทุน และวงเงินที่ขอ)', ...R.M.map(m => `- ${m.name}: ${m.show} (${ST[m.st]})`), '',
     '3. ประเด็นที่ควรพิจารณา', ...(R.flags.length ? R.flags.map(f => `- ${f.t}: ${f.d}`) : ['- ไม่พบสัญญาณเตือนจากข้อมูลที่กรอก']), '',
     '4. ข้อเสนอแนะต่อผู้กู้', ...(R.tips.length ? R.tips.map((t, i) => `${i + 1}) ${t.t}: ${t.d}`) : ['- ไม่มี']), '', '5. บทวิเคราะห์ทางการเงิน', ...narrate(S, R).flatMap(x => [x.title, ...x.items.map(i => '- ' + i), '']), '6. ความเห็นเจ้าหน้าที่', S.note || '................................................', '',
-    'หมายเหตุ: เกณฑ์อัตราส่วนเป็นหลักวิเคราะห์ทั่วไป ไม่ใช่เกณฑ์ที่กองทุนประกาศ ผลนี้ใช้ประกอบการพิจารณาเท่านั้น และยังไม่ได้รวมภาระผ่อนเงินกู้ที่ขอ หรือตรวจความเห็นผู้สอบบัญชี เครดิตบูโร เงื่อนไขกองทุน เอกสารประกอบ และหลักสูตรการฝึกอบรม'].join('\n');
+    'หมายเหตุ: เกณฑ์อัตราส่วนเป็นหลักวิเคราะห์ทั่วไป ไม่ใช่เกณฑ์ที่กองทุนประกาศ ผลนี้ใช้ประกอบการพิจารณาเท่านั้น และยังไม่ได้ตรวจความเห็นผู้สอบบัญชี เครดิตบูโร เงื่อนไขกองทุน เอกสารประกอบ และหลักสูตรการฝึกอบรม'].join('\n');
 }
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({...S, saved: Date.now()})); } catch {} };
 const tidyFin = f => [0, 1].map(i => Object.fromEntries(KEYS.map(k => [k, f?.[i]?.[k] ?? null])));
