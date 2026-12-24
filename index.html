@@ -127,7 +127,7 @@ html[data-view=home] body>:not(#topbar):not(#home),html[data-view=course] body>:
   <h2>อัตราส่วนและคะแนน</h2>
   <p>เกณฑ์ในตารางเป็นหลักวิเคราะห์สินเชื่อทั่วไป ไม่ใช่เกณฑ์ที่กองทุนประกาศ ใช้ค่าเดียวกันทุกคนและแก้ในหน้านี้ไม่ได้</p>
   <table class="stack"><thead><tr><th>รายการ</th><th class="r">ค่า</th><th>ผล</th><th class="r">คะแนน</th></tr></thead><tbody id="mt"></tbody></table>
-<details><summary>ดูหลักเกณฑ์ที่ใช้</summary><table><tbody id="lim"></tbody></table><p class="sm mut" style="margin-top:8px">D/E และสภาพคล่องเปลี่ยนตามประเภทกิจการที่เลือก หลักเกณฑ์ชุด 23/12/2569</p></details>
+<details><summary>ดูหลักเกณฑ์ที่ใช้</summary><table><tbody id="lim"></tbody></table><p class="sm mut" style="margin-top:8px">D/E และสภาพคล่องเปลี่ยนตามประเภทกิจการที่เลือก หลักเกณฑ์ชุด 24/12/2569</p></details>
   <div class="two"><div><h3>ตัวเลขประกอบ</h3><table><tbody id="extra"></tbody></table><p class="sm mut" style="margin-top:8px">ไม่รวมในคะแนน</p></div><div><h3>ตรวจความถูกต้องของงบ</h3><table><tbody id="checks"></tbody></table></div></div>
 </section>
 
@@ -255,14 +255,14 @@ function preview(a) {
   const ys = [...new Set(a.rows.map(r => r.y))].filter(y => y > 2500 && y < 2700).sort((x, y) => y - x).slice(0, 2); found = [];
   const op = {clean: 'ไม่มีเงื่อนไข', emph: 'ไม่มีเงื่อนไข แต่เน้นดำเนินงานต่อเนื่อง', qual: 'มีเงื่อนไข', adv: 'งบไม่ถูกต้อง', disc: 'ไม่แสดงความเห็น'};
   if (a.name) found.push({t: 'ชื่อผู้กู้', s: a.name, set: () => S.name = a.name, src: ''}); if (a.cpa) found.push({t: 'ผู้สอบบัญชี', s: a.cpa, set: () => S.cpa = a.cpa, src: ''});
-  if (op[a.opinion]) found.push({t: 'ความเห็นผู้สอบบัญชี', s: op[a.opinion], set: () => S.opinion = a.opinion, src: ''});
+  if (op[a.opinion]) found.push({t: 'ความเห็นผู้สอบบัญชี', s: op[a.opinion], set: () => S.opinion = a.opinion, src: '', off: a.opinionLow, warn: a.opinionLow});
   ys.forEach((y, i) => KEYS.forEach(k => { const m = a.rows.filter(r => r.k === k && r.y === y), vals = [...new Set(m.map(r => r.v))];
     vals.forEach((v, j) => found.push({t: `${LABEL[k]} ${y}${vals.length > 1 ? ' (พบหลายค่า)' : ''}`, s: show(v), src: m.find(r => r.v === v).src, off: j > 0 || m.find(r => r.v === v).low, warn: m.find(r => r.v === v).low, year: 1, set: () => S.fin[i][k] = v})); }));
   const need = {dir: 'bs', inv: 'bs', cpltd: 'bs', int: 'is', tax: 'is'};
   ys.forEach((y, i) => { for (const k in need) if (a.types.has(need[k]) && !a.rows.some(r => r.k === k && r.y === y)) found.push({t: `${LABEL[k]} ${y} (ไม่พบในงบ ถ้าไม่มีให้เลือกใส่ 0)`, s: '0', src: '', off: 1, year: 1, set: () => S.fin[i][k] = 0}); });
   found.years = ys;
   if (!a.rows.length) { $('imsg').textContent = 'ไม่พบตัวเลขงบการเงินในหน้าที่เลือก ลองเลือก "อ่านแบบภาพสแกน" เปลี่ยนหน้า หรือกรอกเอง'; return; }
-  $('imsg').textContent = `อ่านได้ ${a.rows.length} ค่า${found.some(f => f.warn) ? ' ค่าที่ไม่แน่ใจยังไม่ได้เลือกไว้ กรุณาเทียบกับต้นฉบับ' : ''}${a.mismatch ? ' ยอดรวมในงบไม่ตรงกัน อาจอ่านเลขผิด ให้ตรวจทุกช่องที่ไม่ได้เลือกไว้' : ''}`;
+  $('imsg').textContent = `อ่านได้ ${a.rows.filter(r => ys.includes(r.y)).length} ค่า${found.some(f => f.warn) ? ' ค่าที่ไม่แน่ใจยังไม่ได้เลือกไว้ กรุณาเทียบกับต้นฉบับ' : ''}${a.mismatch ? ' ยอดรวมในงบไม่ตรงกัน อาจอ่านเลขผิด ให้ตรวจทุกช่องที่ไม่ได้เลือกไว้' : ''}`;
   $('prows').innerHTML = found.map((f, i) => `<tr><td><input type="checkbox" id="u-${i}" aria-label="ใช้ค่า ${esc(f.t)}" style="width:22px;height:22px;min-height:22px"${f.off ? '' : ' checked'}></td><td>${esc(f.t)}${f.warn ? '<br><small class="mid">ไม่แน่ใจ ตรวจกับต้นฉบับ</small>' : ''}</td><td class="r">${esc(f.s)}</td><td class="r sm">${esc(f.src)}</td></tr>`).join('');
   $('prev').hidden = false; $('prev').scrollIntoView({block: 'start'});
 }
