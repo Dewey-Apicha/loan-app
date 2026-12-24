@@ -70,7 +70,7 @@ html[data-view=home] body>:not(#topbar):not(#home),html[data-view=course] body>:
   <h1>วิเคราะห์คำขอกู้กองทุนพัฒนาฝีมือแรงงาน</h1>
   <p class="mut">เลือกสิ่งที่ต้องการวิเคราะห์</p>
   <div class="pick">
-    <a class="go main" href="?page=finance"><h2>วิเคราะห์ทางการเงิน</h2><p>อ่านงบการเงิน 2 ปีจาก PDF หรือกรอกเอง ดูความสามารถชำระหนี้ อัตราส่วน และบันทึกเสนอที่ประชุม</p><p id="homeback" hidden>มีข้อมูลค้างไว้ เรียกคืนได้ในหน้านี้</p></a>
+    <a class="go main" href="?page=finance"><h2>วิเคราะห์ทางการเงิน</h2><p>อ่านงบการเงิน 2 ปีจาก PDF หรือกรอกเอง ดูอัตราส่วนทางการเงิน และบันทึกเสนอที่ประชุม</p><p id="homeback" hidden>มีข้อมูลค้างไว้ เรียกคืนได้ในหน้านี้</p></a>
     <a class="go" href="?page=course"><h2>วิเคราะห์หลักสูตรการฝึกอบรม</h2><p>ดูความเหมาะสมของหลักสูตร จำนวนผู้เข้าอบรม ระยะเวลา และค่าใช้จ่าย</p><p><b>อยู่ระหว่างจัดทำ</b></p></a>
   </div>
   <p class="sm mut">เครื่องมือช่วยวิเคราะห์เบื้องต้น ไม่ใช่ระบบทางการของกรมพัฒนาฝีมือแรงงาน และไม่แทนมติคณะอนุกรรมการ</p>
@@ -113,7 +113,7 @@ html[data-view=home] body>:not(#topbar):not(#home),html[data-view=course] body>:
 
 <section id="ratios">
   <h2>อัตราส่วนและคะแนน</h2>
-  <p>เกณฑ์ในตารางเป็นหลักวิเคราะห์สินเชื่อทั่วไป ไม่ใช่เกณฑ์ที่กองทุนประกาศ ใช้ค่าเดียวกันทุกคนและแก้ในหน้านี้ไม่ได้ น้ำหนักรวม 84 แปลงเป็นคะแนนเต็ม 100</p>
+  <p>เกณฑ์ในตารางเป็นหลักวิเคราะห์สินเชื่อทั่วไป ไม่ใช่เกณฑ์ที่กองทุนประกาศ ใช้ค่าเดียวกันทุกคนและแก้ในหน้านี้ไม่ได้ คำนวณจากงบแสดงฐานะการเงินและงบกำไรขาดทุนเท่านั้น</p>
   <table class="stack"><thead><tr><th>รายการ</th><th class="r">ค่า</th><th>ผล</th><th class="r">คะแนน</th></tr></thead><tbody id="mt"></tbody></table>
 <details><summary>ดูหลักเกณฑ์ที่ใช้</summary><table><tbody id="lim"></tbody></table><p class="sm mut" style="margin-top:8px">D/E และสภาพคล่องเปลี่ยนตามประเภทกิจการที่เลือก หลักเกณฑ์ชุด 24/12/2569</p></details>
   <div class="two"><div><h3>ตัวเลขประกอบ</h3><table><tbody id="extra"></tbody></table><p class="sm mut" style="margin-top:8px">ไม่รวมในคะแนน</p></div><div><h3>ตรวจความถูกต้องของงบ</h3><table><tbody id="checks"></tbody></table></div></div>
@@ -151,14 +151,14 @@ const blank = () => ({demo: false, name: '', sector: 'mfg', age: null, amount: n
 const demo = () => ({...blank(), demo: true, name: 'บริษัท ตัวอย่างชิ้นส่วนโลหะ จำกัด', age: 9, amount: 850000, coll: 'person', repeat: 'no',
   years: ['2568', '2567'],
   fin: [
-    {cash: 1450000, ar: 9800000, inv: 6200000, dir: 900000, ca: 18350000, ta: 41200000, cpltd: 1800000, cl: 14600000, tl: 25900000, re: 5300000, eq: 15300000, rev: 68400000, cogs: 56100000, dep: 2450000, int: 1180000, tax: 420000, np: 1680000, cfo: 2100000},
-    {cash: 1900000, ar: 7600000, inv: 5900000, dir: 900000, ca: 16300000, ta: 39800000, cpltd: 1800000, cl: 13400000, tl: 26180000, re: 3620000, eq: 13620000, rev: 63900000, cogs: 52700000, dep: 2380000, int: 1260000, tax: 310000, np: 1240000, cfo: 2650000}]});
+    {cash: 1450000, ar: 9800000, inv: 6200000, dir: 900000, ca: 18350000, ta: 41200000, cpltd: 1800000, cl: 14600000, tl: 25900000, re: 5300000, eq: 15300000, rev: 68400000, cogs: 56100000, int: 1180000, tax: 420000, np: 1680000},
+    {cash: 1900000, ar: 7600000, inv: 5900000, dir: 900000, ca: 16300000, ta: 39800000, cpltd: 1800000, cl: 13400000, tl: 26180000, re: 3620000, eq: 13620000, rev: 63900000, cogs: 52700000, int: 1260000, tax: 310000, np: 1240000}]});
 const KEY = 'fund-loan-v1'; let S, R, prevState = null;
 
 const F = {
   f1: [['name', 'ชื่อผู้กู้', 't'], ['sector', 'ประเภทกิจการ', Object.fromEntries(Object.entries(SECTORS).map(([k, v]) => [k, v[0]]))], ['age', 'ดำเนินกิจการมาแล้ว (ปี)', 'n'],
     ['amount', 'วงเงินที่ขอกู้ (บาท)', 'n'], ['months', 'จำนวนงวดชำระคืน (เดือน)', 'n'], ['rate', 'ดอกเบี้ย (% ต่อปี)', 'n'], ['coll', 'หลักประกัน', {none: 'ยังไม่ระบุ', person: 'กรรมการ/หุ้นส่วนค้ำประกัน', bank: 'หนังสือค้ำประกันธนาคาร', bond: 'พันธบัตรรัฐบาลไทย'}], ['repeat', 'เคยกู้กองทุนมาก่อน', {'': 'ยังไม่ระบุ', no: 'ไม่เคย', yes: 'เคย'}]]};
-const LIM = {dscr: 'DSCR ขั้นต่ำ (เท่า)', cur: 'สภาพคล่องขั้นต่ำ (เท่า)', quick: 'สภาพคล่องหมุนเร็วขั้นต่ำ (เท่า)', de: 'D/E สูงสุด (เท่า)', icr: 'จ่ายดอกเบี้ยขั้นต่ำ (เท่า)', npm: 'อัตรากำไรขั้นต่ำ (%)', pass: 'คะแนนที่ผ่าน', cond: 'คะแนนต่ำสุดแบบมีเงื่อนไข'};
+const LIM = {cur: 'สภาพคล่องขั้นต่ำ (เท่า)', quick: 'สภาพคล่องหมุนเร็วขั้นต่ำ (เท่า)', cash: 'อัตราส่วนเงินสดขั้นต่ำ (เท่า)', de: 'D/E สูงสุด (เท่า)', reta: 'กำไรสะสมต่อสินทรัพย์ขั้นต่ำ (%)', icr: 'จ่ายดอกเบี้ยขั้นต่ำ (เท่า)', debt: 'กำไรต่อหนี้ที่ครบกำหนดขั้นต่ำ (เท่า)', npm: 'อัตรากำไรสุทธิขั้นต่ำ (%)', roa: 'ผลตอบแทนต่อสินทรัพย์ขั้นต่ำ (%)', ar: 'ระยะเก็บหนี้สูงสุด (วัน)', inv: 'ระยะขายสินค้าสูงสุด (วัน)', pass: 'คะแนนที่ผ่าน', cond: 'คะแนนต่ำสุดแบบมีเงื่อนไข'};
 
 const num = t => { let x = String(t).trim().replace(/[๐-๙]/g, d => '๐๑๒๓๔๕๖๗๘๙'.indexOf(d)).replace(/[,\s฿]/g, ''); if (!x) return null; if (/^\(.*\)$/.test(x)) x = '-' + x.slice(1, -1); const n = Number(x); return Number.isFinite(n) ? n : null; };
 const show = n => n === null || n === undefined ? '' : n.toLocaleString('en-US', {maximumFractionDigits: 2});
@@ -180,7 +180,7 @@ function render() {
   $('score').textContent = R.score === null || R.cov < 70 ? '–' : R.score; $('vt').textContent = vt; $('vw').textContent = vw;
   $('cov').textContent = `คำนวณจากข้อมูล ${R.cov}% ของน้ำหนักคะแนน · ผู้ตัดสินใจคือคณะอนุกรรมการ`;
   $('cats').innerHTML = R.cats.map(c => `<div class="row"><span>${c.name}</span><b>${c.pct === null ? 'ไม่มีข้อมูล' : c.pct + '%'}</b><div class="bar"><i style="width:${c.pct ?? 0}%"></i></div></div>`).join('');
-  $('facts').innerHTML = [['DSCR หลังกู้', dec(R.dscr) + ' เท่า'], ['ถ้า EBITDA ลด 20%', dec(R.stress) + ' เท่า'], ['วงเงินที่กระแสเงินสดรองรับ', baht(R.cap) + ' บาท'], ['ค่างวดต่อเดือน', baht(R.inst) + ' บาท']].map(([a, b]) => `<div><span class="sm mut">${a}</span><b>${b}</b></div>`).join('');
+  $('facts').innerHTML = [['สภาพคล่อง', R.cur === Infinity ? 'ไม่มีหนี้หมุนเวียน' : dec(R.cur) + ' เท่า'], ['หนี้สินต่อทุน (D/E)', R.neg ? 'ทุนติดลบ' : dec(R.de) + ' เท่า'], ['จ่ายดอกเบี้ยได้', R.icr === Infinity ? 'ไม่มีดอกเบี้ย' : R.icr === -1 && S.fin[0].int === 0 ? 'ขาดทุน' : dec(R.icr) + ' เท่า'], ['อัตรากำไรสุทธิ', dec(R.npm, 1) + '%']].map(([a, b]) => `<div><span class="sm mut">${a}</span><b>${b}</b></div>`).join('');
   $('mt').innerHTML = R.M.map(m => `<tr><td>${m.name}<br><small class="mut">${esc(m.how)}</small></td><td class="r"><b>${esc(m.show)}</b></td><td class="st ${m.st}">${ST[m.st]}</td><td class="r">${m.pts === null ? '–' : m.pts}/${m.w}</td></tr>`).join('');
   $('extra').innerHTML = R.extra.map(([a, b]) => `<tr><td>${esc(a)}</td><td class="r">${esc(b)}</td></tr>`).join('');
   $('checks').innerHTML = R.checks.length ? R.checks.map(c => `<tr><td>${esc(c.name)}${c.ok ? '' : `<br><small class="mut">${esc(c.why)}</small>`}</td><td class="st ${c.ok ? 'good' : 'bad'}">${c.ok ? 'ตรง' : 'ไม่ตรง'}</td></tr>`).join('') : '<tr><td>กรอกงบเพื่อเริ่มตรวจ</td></tr>';
@@ -194,16 +194,17 @@ function memo() {
   const today = new Date().toLocaleDateString('th-TH', {dateStyle: 'long'}), opt = (id) => $('i-' + id)?.selectedOptions?.[0]?.textContent || '–';
   return [`บันทึกวิเคราะห์คำขอกู้ยืมเงินกองทุนพัฒนาฝีมือแรงงาน${S.demo ? ' (ข้อมูลสมมติ)' : ''}`, `วันที่ ${today}`, '',
     `ผู้กู้: ${S.name || '–'}`, `ประเภทกิจการ: ${SECTORS[S.sector][0]} · ดำเนินกิจการ ${show(S.age) || '–'} ปี`,
-    `คำขอ: ${baht(S.amount)} บาท · ${show(S.months) || '–'} งวด · งวดละประมาณ ${baht(R.inst)} บาท · ดอกเบี้ย ${show(S.rate) || '–'}% ต่อปี`, `หลักประกัน: ${opt('coll')}`,
+    `คำขอ: ${baht(S.amount)} บาท · ${show(S.months) || '–'} งวด · งวดละประมาณ ${baht(S.amount > 0 && S.months > 0 ? S.amount / S.months : null)} บาท · ดอกเบี้ย ${show(S.rate) || '–'}% ต่อปี`, `หลักประกัน: ${opt('coll')}`,
     '',
     `1. ข้อสรุปเบื้องต้น: ${R.verdict[1]}`, `คะแนน ${R.score === null || R.cov < 70 ? '–' : R.score}/100 (ข้อมูล ${R.cov}%) · ${R.verdict[2]}`, '',
-    '2. ฐานะการเงิน', ...R.M.map(m => `- ${m.name}: ${m.show} (${ST[m.st]})`), `- DSCR เมื่อ EBITDA ลด 20%: ${dec(R.stress)} เท่า`, `- วงเงินที่กระแสเงินสดรองรับ: ${baht(R.cap)} บาท`, '',
+    '2. อัตราส่วนทางการเงิน (จากงบแสดงฐานะการเงินและงบกำไรขาดทุน)', ...R.M.map(m => `- ${m.name}: ${m.show} (${ST[m.st]})`), '',
     '3. ประเด็นที่ควรพิจารณา', ...(R.flags.length ? R.flags.map(f => `- ${f.t}: ${f.d}`) : ['- ไม่พบสัญญาณเตือนจากข้อมูลที่กรอก']), '',
     '4. ข้อเสนอแนะต่อผู้กู้', ...(R.tips.length ? R.tips.map((t, i) => `${i + 1}) ${t.t}: ${t.d}`) : ['- ไม่มี']), '', '5. บทวิเคราะห์ทางการเงิน', ...narrate(S, R).flatMap(x => [x.title, ...x.items.map(i => '- ' + i), '']), '6. ความเห็นเจ้าหน้าที่', S.note || '................................................', '',
-    'หมายเหตุ: เกณฑ์อัตราส่วนเป็นหลักวิเคราะห์ทั่วไป ไม่ใช่เกณฑ์ที่กองทุนประกาศ ผลนี้ใช้ประกอบการพิจารณาเท่านั้น และยังไม่ได้ตรวจความเห็นผู้สอบบัญชี เครดิตบูโร เงื่อนไขกองทุน เอกสารประกอบ และหลักสูตรการฝึกอบรม'].join('\n');
+    'หมายเหตุ: เกณฑ์อัตราส่วนเป็นหลักวิเคราะห์ทั่วไป ไม่ใช่เกณฑ์ที่กองทุนประกาศ ผลนี้ใช้ประกอบการพิจารณาเท่านั้น และยังไม่ได้รวมภาระผ่อนเงินกู้ที่ขอ หรือตรวจความเห็นผู้สอบบัญชี เครดิตบูโร เงื่อนไขกองทุน เอกสารประกอบ และหลักสูตรการฝึกอบรม'].join('\n');
 }
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({...S, saved: Date.now()})); } catch {} };
-const load = raw => { const b = blank(), {cpa, opinion, bureau, auditFirst, auditLast, auditNo, ...s} = raw; S = {...b, ...s, limits: secLimits(SECTORS[s.sector] ? s.sector : b.sector), years: s.years || b.years, fin: [0, 1].map(i => ({...emptyFin(), ...s.fin?.[i]}))}; form(); render(); };
+const tidyFin = f => [0, 1].map(i => Object.fromEntries(KEYS.map(k => [k, f?.[i]?.[k] ?? null])));
+const load = raw => { const b = blank(), {cpa, opinion, bureau, auditFirst, auditLast, auditNo, ...s} = raw; S = {...b, ...s, limits: secLimits(SECTORS[s.sector] ? s.sector : b.sector), years: s.years || b.years, fin: tidyFin(s.fin)}; form(); render(); };
 const swap = s => { prevState = S; load(s); keep(); $('undo').hidden = false; $('prev').hidden = true; $('imsg').textContent = ''; };
 let ictl = null, found = [], busy = false;
 
@@ -233,6 +234,7 @@ $('read').onclick = async () => {
   finally { busy = false; $('stop').hidden = true; $('read').disabled = !$('file').files.length; }
 };
 function preview(a) {
+  a.rows = a.rows.filter(r => KEYS.includes(r.k));
   const ys = [...new Set(a.rows.map(r => r.y))].filter(y => y > 2500 && y < 2700).sort((x, y) => y - x).slice(0, 2); found = [];
   if (a.name) found.push({t: 'ชื่อผู้กู้', s: a.name, set: () => S.name = a.name, src: ''});
   ys.forEach((y, i) => KEYS.forEach(k => { const m = a.rows.filter(r => r.k === k && r.y === y), vals = [...new Set(m.map(r => r.v))];
@@ -260,7 +262,7 @@ $('save').onclick = () => { const a = document.createElement('a'); a.href = URL.
 // ข้อมูลล่าสุดที่เรียกคืนได้: เข้าสู่ระบบใหม่ทุกครั้งเริ่มจากแบบฟอร์มว่าง ส่วนรีเฟรชหน้าใช้ข้อมูลเดิมต่อ
 const BACK = KEY + '-last', store = (k, v) => { try { v === undefined ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
 const fetchCase = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
-const core = s => { const {limits, saved, demo, courses, seats, room, hpd, trade, thai, solvent, nodebt, sso, emp, entity, docs, opinion, bureau, cpa, auditFirst, auditLast, auditNo, ...x} = {...blank(), ...s}; return JSON.stringify(x); };
+const core = s => { const {limits, saved, demo, courses, seats, room, hpd, trade, thai, solvent, nodebt, sso, emp, entity, docs, opinion, bureau, cpa, auditFirst, auditLast, auditNo, ...x} = {...blank(), ...s, fin: tidyFin(s.fin)}; return JSON.stringify(x); };
 const typed = s => !!s && core(s) !== core(blank()) && core(s) !== core(demo()) && core({...s, sector: 'mfg'}) !== core(blank());
 function showBack() {
   const b = fetchCase(BACK); $('back').hidden = $('homeback').hidden = !typed(b); if (!typed(b)) return;
