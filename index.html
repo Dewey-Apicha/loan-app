@@ -86,7 +86,7 @@ html[data-view=home] body>:not(#topbar):not(#home),html[data-view=course] body>:
   <div class="btns" style="margin-bottom:0"><button class="p" id="new">เริ่มรายใหม่</button><button id="sample">ดูตัวอย่าง</button><button id="undo" hidden>เรียกข้อมูลเดิมคืน</button></div>
   <div id="back" hidden><p id="backt"></p><div class="btns"><button class="p" id="restore">เรียกคืนข้อมูลล่าสุด</button><button id="drop1">ลบข้อมูลนี้ถาวร</button></div></div>
 </header>
-<nav aria-label="ส่วนของหน้า"><div><a href="#import">นำเข้า PDF</a><a href="#data">ข้อมูล</a><a href="#ratios">อัตราส่วน</a><a href="#advice">คำแนะนำ</a><a href="#memo">บันทึกเสนอ</a></div></nav>
+<nav aria-label="ส่วนของหน้า"><div><a href="#import">นำเข้า PDF</a><a href="#data">ข้อมูล</a><a href="#ratios">อัตราส่วน</a><a href="#meaning">ความหมาย</a><a href="#memo">บันทึกเสนอ</a></div></nav>
 <div id="key" aria-live="polite"><div>
   <div><div id="score"></div><div class="sm">คะแนนจาก 100</div></div>
   <div><h2 id="vt"></h2><p id="vw"></p><p class="sm" id="cov" style="margin:0"></p></div>
@@ -119,15 +119,10 @@ html[data-view=home] body>:not(#topbar):not(#home),html[data-view=course] body>:
   <div class="two"><div><h3>ตัวเลขประกอบ</h3><table><tbody id="extra"></tbody></table><p class="sm mut" style="margin-top:8px">ไม่รวมในคะแนน</p></div><div><h3>ตรวจความถูกต้องของงบ</h3><table><tbody id="checks"></tbody></table></div></div>
 </section>
 
-<section id="advice">
-  <h2>สัญญาณเตือนและวิธีเพิ่มโอกาสอนุมัติ</h2>
-  <div class="two"><div><h3>สิ่งที่ที่ประชุมน่าจะถาม</h3><ul id="flags"></ul></div><div><h3>สิ่งที่ผู้กู้ควรปรับ</h3><ol id="tips"></ol></div></div>
-  <h3>อัตราส่วนแต่ละตัวหมายความว่าอะไร</h3>
+<section id="meaning">
+  <h2>อัตราส่วนแต่ละตัวหมายความว่าอะไร</h2>
   <p class="mut">เรียงตัวที่ต่ำกว่าเกณฑ์ขึ้นก่อน</p>
   <ul id="means"></ul>
-  <h3>บทวิเคราะห์ทางการเงิน</h3>
-  <p class="mut">สร้างจากตัวเลขที่กรอกและหลักเกณฑ์ที่กำหนดไว้ ไม่ได้ใช้ AI</p>
-  <div class="two" id="narr"></div>
 </section>
 
 <section id="memo">
@@ -188,10 +183,7 @@ function render() {
   $('extra').innerHTML = R.extra.map(([a, b]) => `<tr><td>${esc(a)}</td><td class="r">${esc(b)}</td></tr>`).join('');
   $('checks').innerHTML = R.checks.length ? R.checks.map(c => `<tr><td>${esc(c.name)}${c.ok ? '' : `<br><small class="mut">${esc(c.why)}</small>`}</td><td class="st ${c.ok ? 'good' : 'bad'}">${c.ok ? 'ตรง' : 'ไม่ตรง'}</td></tr>`).join('') : '<tr><td>กรอกงบเพื่อเริ่มตรวจ</td></tr>';
   const sec = SECTORS[S.sector];
-  $('flags').innerHTML = R.flags.map(f => `<li><b class="${f.lv === 2 ? 'bad' : ''}">${esc(f.t)}</b><br>${esc(f.d)}</li>`).join('') + `<li><b>ความเสี่ยงเฉพาะกิจการ${sec[0]}</b><br>${sec[3]}</li>`;
-  $('tips').innerHTML = R.tips.length ? R.tips.map(t => `<li><b>${esc(t.t)}</b><br>${esc(t.d)}</li>`).join('') : '<li>ไม่พบจุดที่ต้องปรับจากข้อมูลที่กรอก</li>';
   $('means').innerHTML = R.cov ? explain(S, R).map(x => `<li><b>${esc(x.name)} ${esc(x.show)}</b> <span class="st ${x.st}">${ST[x.st]}</span><br>${esc(x.mean)}</li>`).join('') : '<li>กรอกงบเพื่อดูคำอธิบาย</li>';
-  $('narr').innerHTML = narrate(S, R).map(x => `<div><h3>${esc(x.title)}</h3><ul>${x.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>`).join('');
   $('mout').textContent = memo();
 }
 function memo() {
@@ -203,8 +195,7 @@ function memo() {
     `1. ข้อสรุปเบื้องต้น: ${R.verdict[1]}`, `คะแนน ${R.score === null || R.cov < 70 ? '–' : R.score}/100 (ข้อมูล ${R.cov}%) · ${R.verdict[2]}`, '',
     '2. อัตราส่วนทางการเงิน (จากงบแสดงฐานะการเงิน งบกำไรขาดทุน และวงเงินที่ขอ)', ...R.M.map(m => `- ${m.name}: ${m.show} (${ST[m.st]})`), '',
     '3. ความหมายของอัตราส่วนแต่ละตัว (เรียงตัวที่ต่ำกว่าเกณฑ์ขึ้นก่อน)', ...(R.cov ? explain(S, R).map(x => `- ${x.name} ${x.show} (${ST[x.st]}): ${x.mean}`) : ['- ยังไม่ได้กรอกงบ']), '',
-    '4. ประเด็นที่ควรพิจารณา', ...(R.flags.length ? R.flags.map(f => `- ${f.t}: ${f.d}`) : ['- ไม่พบสัญญาณเตือนจากข้อมูลที่กรอก']), '',
-    '5. ข้อเสนอแนะต่อผู้กู้', ...(R.tips.length ? R.tips.map((t, i) => `${i + 1}) ${t.t}: ${t.d}`) : ['- ไม่มี']), '', '6. บทวิเคราะห์ทางการเงิน', ...narrate(S, R).flatMap(x => [x.title, ...x.items.map(i => '- ' + i), '']), '7. ความเห็นเจ้าหน้าที่', S.note || '................................................', '',
+    '4. ความเห็นเจ้าหน้าที่', S.note || '................................................', '',
     'หมายเหตุ: เกณฑ์อัตราส่วนเป็นหลักวิเคราะห์ทั่วไป ไม่ใช่เกณฑ์ที่กองทุนประกาศ ผลนี้ใช้ประกอบการพิจารณาเท่านั้น และยังไม่ได้ตรวจความเห็นผู้สอบบัญชี เครดิตบูโร เงื่อนไขกองทุน เอกสารประกอบ และหลักสูตรการฝึกอบรม'].join('\n');
 }
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({...S, saved: Date.now()})); } catch {} };
