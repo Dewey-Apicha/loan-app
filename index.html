@@ -53,6 +53,7 @@ footer{padding-block:26px 50px;border-top:1px solid var(--line);font-size:14px}
 #topbar,.wrap{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}#topbar{display:flex;justify-content:space-between;align-items:center;padding-top:14px}#logout{margin-left:auto}#tohome{color:inherit;padding:10px 0;font-weight:500}header{padding-top:12px}.wrap{padding-block:clamp(20px,7vh,72px) 50px}#course a{color:inherit}
 .pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:28px 0}.pick a{display:block;color:inherit;text-decoration:none;border:1px solid var(--ink);border-radius:6px;padding:26px 24px}.pick a.main{background:var(--key);color:#101418;border-color:var(--key)}.pick a:hover h2{text-decoration:underline}.pick p:last-child{margin:0}@media(max-width:700px){.pick{grid-template-columns:minmax(0,1fr)}}
 html[data-view=home] body>:not(#topbar):not(#home),html[data-view=course] body>:not(#topbar):not(#course),html[data-view=finance] :is(#home,#course),html[data-view=home] #tohome{display:none!important}#back{background:var(--soft);padding:14px 16px;margin-top:16px;border-radius:4px}#back p{margin:0}#back .btns{margin:10px 0 0}
+#abox iframe{display:block;width:100%;border:1px solid var(--line);border-radius:4px;background:#fff;color-scheme:light}#ares{height:190px}#apage{height:640px}@media(max-width:600px){#ares{height:330px}}#abox ul{margin:12px 0}
 </style>
 </head>
 <body>
@@ -107,7 +108,14 @@ html[data-view=home] body>:not(#topbar):not(#home),html[data-view=course] body>:
   <h2>ข้อมูลผู้กู้และคำขอ</h2>
   <div class="g" id="f1"></div>
   <h3>ผู้สอบบัญชี</h3><div class="g" id="f3"></div>
-  <p class="sm" style="margin-top:8px"><a href="https://info.tfac.or.th/status/cpa" style="color:inherit">ตรวจสถานะผู้สอบบัญชีที่เว็บสภาวิชาชีพบัญชี</a></p>
+  <div class="btns"><button class="p" id="audit">ตรวจสอบผู้สอบบัญชี</button></div>
+  <p id="amsg" role="status"></p>
+  <div id="abox" hidden>
+    <iframe id="ares" title="คำตอบจากสภาวิชาชีพบัญชี" sandbox referrerpolicy="no-referrer"></iframe>
+    <ul class="sm"><li><b>"statusName"</b> คือสถานะ เช่น คงอยู่ แปลว่าใบอนุญาตยังมีผล ถ้าขึ้นอย่างอื่น หรือ "isInPauseMode" เป็น true ให้สอบถามสภาฯ ก่อน</li><li><b>"CPA not found"</b> แปลว่าไม่พบ ให้ตรวจตัวสะกดและเลขทะเบียน</li><li>เทียบชื่อและ "cpaNo" ให้ตรงกับหน้ารายงานผู้สอบบัญชี</li></ul>
+    <details id="aform"><summary>ไม่เห็นผล หรือต้องการใช้ฟอร์มของสภาฯ</summary><p class="sm">กรอกชื่อ (ไม่ใส่คำนำหน้า) นามสกุล และเลขทะเบียนในกรอบนี้ หรือ<a href="https://info.tfac.or.th/status/cpa" target="_blank" rel="noopener noreferrer" style="color:inherit">เปิดเว็บสภาฯ ในแท็บใหม่</a></p><iframe id="apage" title="ฟอร์มตรวจสอบของสภาวิชาชีพบัญชี" sandbox="allow-scripts allow-same-origin allow-forms" referrerpolicy="no-referrer"></iframe></details>
+  </div>
+  <p class="sm mut">กดแล้วเว็บจะส่งเฉพาะชื่อ นามสกุล และเลขทะเบียนผู้สอบบัญชีไปที่เว็บสภาวิชาชีพบัญชี</p>
   <h3>งบการเงิน 2 ปี (บาท)</h3>
   <p class="mut">ถ้าไม่มีรายการให้ใส่ 0 ช่องว่างหมายถึงยังไม่ทราบ ค่าติดลบใส่เครื่องหมาย - หรือวงเล็บ</p>
   <table id="fin"></table>
@@ -213,7 +221,7 @@ const splitAuditor = s => {
   const w = c.replace(/\d+/g, ' ').replace(/(ผู้สอบบัญชี(รับอนุญาต)?|เลขทะเบียน|หมายเลขทะเบียน|ทะเบียน|เลขที่|หมายเลข)/g, ' ').trim().replace(/^(นางสาว|นาง(?!สาว)|นาย|น\.\s*ส\.)\s*/, x => x.replace(/\s/g, '')).replace(/[(),:|\/-]+(?=\s|$)/g, ' ').trim().split(/\s+/).filter(Boolean);
   return {...s, auditFirst: w[0] || '', auditLast: w.slice(1).join(' '), auditNo: no};
 };
-const load = raw => { const b = blank(), {cpa, opinion, bureau, ...s} = splitAuditor(raw); S = {...b, ...s, limits: secLimits(SECTORS[s.sector] ? s.sector : b.sector), years: s.years || b.years, fin: [0, 1].map(i => ({...emptyFin(), ...s.fin?.[i]}))}; form(); render(); };
+const load = raw => { const b = blank(), {cpa, opinion, bureau, ...s} = splitAuditor(raw); S = {...b, ...s, limits: secLimits(SECTORS[s.sector] ? s.sector : b.sector), years: s.years || b.years, fin: [0, 1].map(i => ({...emptyFin(), ...s.fin?.[i]}))}; hideAudit(); form(); render(); };
 const swap = s => { prevState = S; load(s); keep(); $('undo').hidden = false; $('prev').hidden = true; $('imsg').textContent = ''; };
 let ictl = null, found = [], busy = false;
 
@@ -256,6 +264,21 @@ function preview(a) {
   $('prows').innerHTML = found.map((f, i) => `<tr><td><input type="checkbox" id="u-${i}" aria-label="ใช้ค่า ${esc(f.t)}" style="width:22px;height:22px;min-height:22px"${f.off ? '' : ' checked'}></td><td>${esc(f.t)}${f.warn ? '<br><small class="mid">ไม่แน่ใจ ตรวจกับต้นฉบับ</small>' : ''}</td><td class="r">${esc(f.s)}</td><td class="r sm">${esc(f.src)}</td></tr>`).join('');
   $('prev').hidden = false; $('prev').scrollIntoView({block: 'start'});
 }
+// ---------- ตรวจสอบผู้สอบบัญชี ----------
+let atimer = 0;
+const hideAudit = () => { clearTimeout(atimer); $('abox').hidden = true; $('amsg').textContent = ''; $('ares').removeAttribute('src'); };
+$('audit').onclick = () => {
+  const first = S.auditFirst.trim().replace(/^(นางสาว|นาง(?!สาว)|นาย|น\.\s*ส\.|ดร\.)(?![ะ-ฺ็-๎])\s*/, ''), last = S.auditLast.trim(), no = S.auditNo.replace(/[๐-๙]/g, d => '๐๑๒๓๔๕๖๗๘๙'.indexOf(d)).replace(/\D/g, '');
+  hideAudit();
+  const miss = [!first && 'ชื่อ', !last && 'นามสกุล', !no && 'เลขทะเบียน'].filter(Boolean);
+  if (miss.length) { $('amsg').textContent = `กรอก${miss.join(' ')}ผู้สอบบัญชีก่อนตรวจสอบ`; return; }
+  $('amsg').textContent = 'กำลังถามเว็บสภาวิชาชีพบัญชี';
+  $('ares').onload = () => { if (!$('ares').hasAttribute('src')) return; clearTimeout(atimer); $('amsg').textContent = `คำตอบจากสภาวิชาชีพบัญชีสำหรับ ${first} ${last} เลขทะเบียน ${no}`; };
+  atimer = setTimeout(() => $('amsg').textContent = 'เว็บสภาฯ ยังไม่ตอบ ลองกดอีกครั้ง หรือใช้ฟอร์มของสภาฯ ด้านล่าง', 15000);
+  $('abox').hidden = false; $('ares').src = 'https://info.tfac.or.th/api/cpa?' + new URLSearchParams({firstName: first, middleName: '', lastName: last, cpaNo: no});
+};
+$('f3').addEventListener('input', hideAudit);
+$('aform').ontoggle = () => { if ($('aform').open && !$('apage').src) $('apage').src = 'https://info.tfac.or.th/status/cpa'; };
 $('cancel').onclick = () => { $('prev').hidden = true; $('imsg').textContent = ''; };
 $('apply').onclick = () => {
   const pick = found.filter((f, i) => $('u-' + i).checked), old = JSON.parse(JSON.stringify(S)); if (S.demo) S = blank();
