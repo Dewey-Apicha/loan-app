@@ -122,6 +122,9 @@ html[data-view=home] body>:not(#topbar):not(#home),html[data-view=course] body>:
 <section id="advice">
   <h2>สัญญาณเตือนและวิธีเพิ่มโอกาสอนุมัติ</h2>
   <div class="two"><div><h3>สิ่งที่ที่ประชุมน่าจะถาม</h3><ul id="flags"></ul></div><div><h3>สิ่งที่ผู้กู้ควรปรับ</h3><ol id="tips"></ol></div></div>
+  <h3>อัตราส่วนแต่ละตัวหมายความว่าอะไร</h3>
+  <p class="mut">เรียงตัวที่ต่ำกว่าเกณฑ์ขึ้นก่อน</p>
+  <ul id="means"></ul>
   <h3>บทวิเคราะห์ทางการเงิน</h3>
   <p class="mut">สร้างจากตัวเลขที่กรอกและหลักเกณฑ์ที่กำหนดไว้ ไม่ได้ใช้ AI</p>
   <div class="two" id="narr"></div>
@@ -187,6 +190,7 @@ function render() {
   const sec = SECTORS[S.sector];
   $('flags').innerHTML = R.flags.map(f => `<li><b class="${f.lv === 2 ? 'bad' : ''}">${esc(f.t)}</b><br>${esc(f.d)}</li>`).join('') + `<li><b>ความเสี่ยงเฉพาะกิจการ${sec[0]}</b><br>${sec[3]}</li>`;
   $('tips').innerHTML = R.tips.length ? R.tips.map(t => `<li><b>${esc(t.t)}</b><br>${esc(t.d)}</li>`).join('') : '<li>ไม่พบจุดที่ต้องปรับจากข้อมูลที่กรอก</li>';
+  $('means').innerHTML = R.cov ? explain(S, R).map(x => `<li><b>${esc(x.name)} ${esc(x.show)}</b> <span class="st ${x.st}">${ST[x.st]}</span><br>${esc(x.mean)}</li>`).join('') : '<li>กรอกงบเพื่อดูคำอธิบาย</li>';
   $('narr').innerHTML = narrate(S, R).map(x => `<div><h3>${esc(x.title)}</h3><ul>${x.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>`).join('');
   $('mout').textContent = memo();
 }
